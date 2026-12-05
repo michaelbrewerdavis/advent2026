@@ -1,20 +1,11 @@
-:- use_module(library(macros)).
+:- use_module(utils).
+#import(utils).
 
-% Define #file to expand to the current file path
-#define(file, File) :-
-    macro_position(File:_:_).
-
-input_file(Ext, Filename) :-
-    file_base_name(#file, Current),
-    file_name_extension(Base, _, Current),
-    file_name_extension(Base, Ext, Filename).
-
-input_data(Ext, Text) :-
-    input_file(Ext, Filename),
-    read_file_to_string(Filename, Text, []).
+file(Ext, F) :- input_file(#file, Ext, F).
 
 parsed_data(Ext, Data) :-
-    input_data(Ext, Text),
+    file(Ext, Filename),
+    read_file_to_string(Filename, Text, []),
     split_string(Text, "\n", "\n\r", Lines),
     maplist(string_chars, Lines, Data).
 
